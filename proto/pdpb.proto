@@ -882,6 +882,22 @@ message StoreReport {
   uint64 step = 2;
 }
 
+// ColumnarSyncStat is uncompressed SST key/value bytes converted from row
+// data to columnar storage for one keyspace.
+message ColumnarSyncStat {
+  uint32 keyspace_id = 1;
+  uint64 column_write_bytes = 2;
+}
+
+// ColumnarSyncReport is one in-flight snapshot carried by a store heartbeat.
+// report_id is a 16-byte UUID v4 chosen when the snapshot is taken and reused
+// on retry. An all-zero id is invalid. The message is absent when the store
+// has nothing to send.
+message ColumnarSyncReport {
+  bytes report_id = 1;
+  repeated ColumnarSyncStat stats = 2;
+}
+
 message StoreHeartbeatRequest {
   RequestHeader header = 1;
 
@@ -889,6 +905,9 @@ message StoreHeartbeatRequest {
   // Detailed store report that is only filled up on PD's demand for online unsafe recovery.
   StoreReport store_report = 3;
   replication_modepb.StoreDRAutoSyncStatus dr_autosync_status = 4;
+  // Columnar conversion bytes for the in-flight snapshot.
+  // A successful heartbeat does not prove these bytes were recorded.
+  ColumnarSyncReport columnar_sync = 5;
 }
 
 message DemoteFailedVoters {

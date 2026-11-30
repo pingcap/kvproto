@@ -19959,6 +19959,37 @@
             ]
           },
           {
+            "name": "ColumnarSyncStat",
+            "fields": [
+              {
+                "id": 1,
+                "name": "keyspace_id",
+                "type": "uint32"
+              },
+              {
+                "id": 2,
+                "name": "column_write_bytes",
+                "type": "uint64"
+              }
+            ]
+          },
+          {
+            "name": "ColumnarSyncReport",
+            "fields": [
+              {
+                "id": 1,
+                "name": "report_id",
+                "type": "bytes"
+              },
+              {
+                "id": 2,
+                "name": "stats",
+                "type": "ColumnarSyncStat",
+                "is_repeated": true
+              }
+            ]
+          },
+          {
             "name": "StoreHeartbeatRequest",
             "fields": [
               {
@@ -19980,6 +20011,11 @@
                 "id": 4,
                 "name": "dr_autosync_status",
                 "type": "replication_modepb.StoreDRAutoSyncStatus"
+              },
+              {
+                "id": 5,
+                "name": "columnar_sync",
+                "type": "ColumnarSyncReport"
               }
             ]
           },
