@@ -1374,10 +1374,16 @@ type PessimisticLockRequest struct {
 	LockOnlyIfExists bool `protobuf:"varint,13,opt,name=lock_only_if_exists,json=lockOnlyIfExists,proto3" json:"lock_only_if_exists,omitempty"`
 	// Specifies the behavior when the request is woken up after wating for lock of another transaction.
 	WakeUpMode PessimisticLockWakeUpMode `protobuf:"varint,14,opt,name=wake_up_mode,json=wakeUpMode,proto3,enum=kvrpcpb.PessimisticLockWakeUpMode" json:"wake_up_mode,omitempty"`
-	// The mutations request exclusive locks on keys previously held in shared mode.
-	// If the transaction's shared lock is missing (and not already upgraded to its
-	// own exclusive lock for this request), the server rejects the upgrade with
-	// SharedLockLost instead of acquiring a fresh exclusive lock.
+	// Explicit S->X upgrade for keys held in shared mode by (`start_version`, `primary_lock`).
+	// - Requires all mutations to use `PessimisticLock` and `WakeUpModeNormal`;
+	//   invalid combinations (`SharedPessimisticLock` or `WakeUpModeForceLock`) return `KeyError.abort`.
+	// - Leaving this false on the transaction's own shared lock also returns `SharedLockLost`
+	//   (no silent upgrade).
+	// - Accepts the transaction's own pessimistic shared lock (`holder.for_update_ts <= for_update_ts`),
+	//   or its own upgrade-created exclusive lock (`for_update_ts >=` the recorded upgrade ts while
+	//   pessimistic; exact `==` once prewritten); otherwise returns `SharedLockLost`.
+	// - Older Classic TiKV and current Next-gen (CSE) ignore this field as an ordinary exclusive lock;
+	//   callers must only set it when target storage support is guaranteed.
 	IsSharedLockUpgrade bool `protobuf:"varint,15,opt,name=is_shared_lock_upgrade,json=isSharedLockUpgrade,proto3" json:"is_shared_lock_upgrade,omitempty"`
 }
 
