@@ -11,8 +11,10 @@ aliases:
     - you06
     - YuJuncen
   sig-approvers-pb:
-    - yudongusa
     - zhangjinpeng87
+    - likidu
+    - hbisheng
+    - zhaoshangzi
   sig-approvers-pb-autoid:
     - bb7133
     - tiancaiamao
@@ -68,8 +70,8 @@ aliases:
     - aytrack
     - bobotu
     - dhysum
+    - expxiaoli
     - fzzf678
-    - gengliqi
     - ghazalfamilyusa
     - henrybw
     - js00070
@@ -80,6 +82,7 @@ aliases:
     - mornyx
     - pingyu
     - shihongzhi
+    - solotzg
     - spongedu
     - tangwz
     - tsthght
@@ -132,6 +135,7 @@ aliases:
     - fixdb
     - francis0407
     - fzhedu
+    - gengliqi
     - glorv
     - gozssky
     - guo-shaoge
