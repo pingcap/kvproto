@@ -107,6 +107,8 @@ message RegionHeartbeatRequest {
   pdpb.TimeInterval interval = 14;
   // BucketMeta is the bucket version and keys of this region if TiKV enabled the bucket feature
   metapb.BucketMeta bucket_meta = 15;
+  // Estimated bytes of row data in the IA tier, forwarded from the TiKV heartbeat.
+  uint64 approximate_ia_kv_size = 22;
 }
 
 message RegionHeartbeatResponse {
