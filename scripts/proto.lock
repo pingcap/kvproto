@@ -11922,6 +11922,10 @@
               {
                 "name": "NotLockedKeyConflict",
                 "integer": 6
+              },
+              {
+                "name": "ExpectedCommitTsMismatch",
+                "integer": 7
               }
             ]
           },
@@ -12489,6 +12493,11 @@
                 "type": "uint64"
               },
               {
+                "id": 5,
+                "name": "value_commit_ts",
+                "type": "uint64"
+              },
+              {
                 "id": 11,
                 "name": "skip_resolving_lock",
                 "type": "bool"
@@ -12552,6 +12561,12 @@
                 "id": 8,
                 "name": "results",
                 "type": "PessimisticLockKeyResult",
+                "is_repeated": true
+              },
+              {
+                "id": 9,
+                "name": "value_commit_ts",
+                "type": "uint64",
                 "is_repeated": true
               }
             ]
@@ -15336,6 +15351,11 @@
                 "id": 4,
                 "name": "assertion",
                 "type": "Assertion"
+              },
+              {
+                "id": 5,
+                "name": "expected_row_version",
+                "type": "ExpectedRowVersion"
               }
             ]
           },
@@ -16265,6 +16285,21 @@
           },
           {
             "name": "BroadcastTxnStatusResponse"
+          },
+          {
+            "name": "ExpectedRowVersion",
+            "fields": [
+              {
+                "id": 1,
+                "name": "commit_ts",
+                "type": "uint64"
+              },
+              {
+                "id": 2,
+                "name": "skip_if_locked",
+                "type": "bool"
+              }
+            ]
           }
         ],
         "imports": [
