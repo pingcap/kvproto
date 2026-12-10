@@ -107,6 +107,9 @@ message RegionHeartbeatRequest {
   pdpb.TimeInterval interval = 14;
   // BucketMeta is the bucket version and keys of this region if TiKV enabled the bucket feature
   metapb.BucketMeta bucket_meta = 15;
+  // cpu_stats reports CPU usage breakdown for the leader region by kind
+  // (e.g. unified read).
+  pdpb.CPUStats cpu_stats = 16;
 }
 
 message RegionHeartbeatResponse {
