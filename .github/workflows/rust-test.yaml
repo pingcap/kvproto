@@ -15,15 +15,18 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - name: Update package lists
         run: sudo apt update
       - name: Install dependencies (LLVM and compilers)
         run: sudo apt install -y cmake clang libclang-dev llvm llvm-dev
       - name: Install dependencies (protocol buffers compiler)
-        uses: arduino/setup-protoc@v1
-        with:
-          version: "3.8.0"
+        env:
+          PROTOC_VERSION: "3.8.0"
+        run: |
+          curl -fL "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/protoc-${PROTOC_VERSION}-linux-x86_64.zip" -o "$RUNNER_TEMP/protoc.zip"
+          unzip "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
+          echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
       - name: Test Rust
         env:
           RUST_TEST_THREADS: "1"
