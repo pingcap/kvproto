@@ -110,6 +110,8 @@ message RegionHeartbeatRequest {
   // cpu_stats reports CPU usage breakdown for the leader region by kind
   // (e.g. unified read).
   pdpb.CPUStats cpu_stats = 16;
+  // Estimated bytes of row data in the IA tier, forwarded from the TiKV heartbeat.
+  uint64 approximate_ia_kv_size = 22;
 }
 
 message RegionHeartbeatResponse {
