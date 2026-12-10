@@ -298,6 +298,8 @@ message AdminRequest {
   FinishFlashbackRequest finish_flashback = 14;
   BatchSwitchWitnessRequest switch_witnesses = 15;
   UpdateGcPeerRequest update_gc_peers = 16;
+  // Lower bound on election TS inherited across this topology change.
+  uint64 tso_lease_floor = 17;
 }
 
 message AdminResponse {

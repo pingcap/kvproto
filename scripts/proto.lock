@@ -22883,6 +22883,11 @@
                 "id": 16,
                 "name": "update_gc_peers",
                 "type": "UpdateGcPeerRequest"
+              },
+              {
+                "id": 17,
+                "name": "tso_lease_floor",
+                "type": "uint64"
               }
             ]
           },
@@ -24111,6 +24116,11 @@
                 "id": 2,
                 "name": "truncated_state",
                 "type": "RaftTruncatedState"
+              },
+              {
+                "id": 6,
+                "name": "tso_lease_floor",
+                "type": "uint64"
               }
             ]
           },
@@ -24130,6 +24140,11 @@
               {
                 "id": 3,
                 "name": "commit",
+                "type": "uint64"
+              },
+              {
+                "id": 4,
+                "name": "tso_lease_floor",
                 "type": "uint64"
               }
             ]
