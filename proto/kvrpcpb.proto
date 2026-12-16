@@ -215,6 +215,9 @@ message PessimisticLockRequest {
   bool lock_only_if_exists = 13;
   // Specifies the behavior when the request is woken up after wating for lock of another transaction.
   PessimisticLockWakeUpMode wake_up_mode = 14;
+  // Include the commit timestamp with each returned value, including values
+  // returned by Force Lock on conflict even when return_values is false.
+  bool return_value_commit_ts = 15;
 }
 
 enum PessimisticLockKeyResultType {
@@ -235,7 +238,7 @@ message PessimisticLockKeyResult {
   // `value` and `existence` will be returned regardless to how `return_values` and
   // `check_existence` are set.
   uint64 locked_with_conflict_ts = 4;
-  // Commit timestamp of the returned value. Zero denotes absence.
+  // When return_value_commit_ts is set, the commit timestamp of the returned value. Zero denotes absence.
   uint64 value_commit_ts = 5;
   // Hint the client that resolving lock is not needed for this lock. For `PessimisticLock`
   // requests only.
@@ -261,7 +264,7 @@ message PessimisticLockResponse {
   ExecDetailsV2 exec_details_v2 = 7;
   // Results of the request. Only used when `wake_up_mode` is `WakeUpModeForceLock`.
   repeated PessimisticLockKeyResult results = 8;
-  // Aligned with values in normal wake-up mode.
+  // Aligned with values in normal wake-up mode when return_value_commit_ts is set.
   repeated uint64 value_commit_ts = 9;
 }
 

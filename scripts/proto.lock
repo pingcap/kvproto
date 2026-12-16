@@ -12466,6 +12466,11 @@
                 "id": 14,
                 "name": "wake_up_mode",
                 "type": "PessimisticLockWakeUpMode"
+              },
+              {
+                "id": 15,
+                "name": "return_value_commit_ts",
+                "type": "bool"
               }
             ]
           },
