@@ -15154,12 +15154,22 @@
               },
               {
                 "id": 2,
-                "name": "response_bytes",
+                "name": "response_body_bytes",
                 "type": "uint64"
               },
               {
                 "id": 3,
                 "name": "prepare_wall_nanos",
+                "type": "uint64"
+              },
+              {
+                "id": 15,
+                "name": "lock_check_wall_nanos",
+                "type": "uint64"
+              },
+              {
+                "id": 16,
+                "name": "memtable_export_wall_nanos",
                 "type": "uint64"
               },
               {
@@ -15173,18 +15183,13 @@
                 "type": "uint64"
               },
               {
-                "id": 12,
-                "name": "request_encode_wall_nanos",
-                "type": "uint64"
-              },
-              {
                 "id": 13,
                 "name": "response_decode_wait_nanos",
                 "type": "uint64"
               },
               {
                 "id": 14,
-                "name": "response_decode_wall_nanos",
+                "name": "response_decode_run_nanos",
                 "type": "uint64"
               },
               {
@@ -15217,6 +15222,12 @@
                 "name": "worker_pool_task_details",
                 "type": "PoolTaskDetails"
               }
+            ],
+            "reserved_ids": [
+              12
+            ],
+            "reserved_names": [
+              "request_encode_wall_nanos"
             ]
           },
           {

@@ -1497,65 +1497,61 @@ message PoolTaskDetails {
   uint64 max_poll_wall_nanos = 19;
 }
 
-// Details of a coprocessor request that TiKV offloaded to a remote coprocessor worker.
-// TiKV fills the fields describing the dispatch; the worker fills the `worker_*` fields
-// describing its own handling of the attempt that produced the response.
-// The timing model of a single attempt is:
+// TiKV measures the entire offload. The worker reports its handling of the attempt
+// that produced the response. For a single attempt the intervals nest as follows.
 //
-//     ┌────────────────┬─────────┬───────────┬──────────┬──────────┬─────────┬─────────┬──────────┐
-//     │ Lock check,    │ Network │ Admission │ Snapshot │ Prefetch │ Process │ Encode, │ Decode   │
-//     │ build request  │         │ wait      │ build    │          │         │ network │ response │
-//     └────────────────┴─────────┴───────────┴──────────┴──────────┴─────────┴─────────┴──────────┘
-//     <--- prepare ---><-------------------------- dispatch --------------------------><- decode ->
-//                                <-------------- worker_handle -------------->
+//     TiKV    | prepare |                         dispatch                          | decode |
+//     Worker                 |                    handle                     |
+//                            | admit | queue | snapshot | prefetch | process |
 //
-// The worker segments map to `worker_admission_wait_nanos`, `worker_snapshot_wall_nanos`,
-// `worker_prefetch_wall_nanos` and `worker_process_wall_nanos`. Network transfer and response
-// encoding are not reported separately; for a single attempt they are approximately
-// `dispatch_wall_nanos - worker_handle_wall_nanos`. Building the request exports the memtable
-// rows it reads from the snapshot and then encodes the body; `request_encode_wall_nanos` reports
-// the encoding. TiKV may offload a large response decoding to a separate task, so the decode
-// segment is split into `response_decode_wait_nanos` and `response_decode_wall_nanos`.
+// Dispatch also includes network transfer, request parsing and response encoding.
 message RemoteCoprocessorDetails {
+  reserved 12;
+  reserved "request_encode_wall_nanos";
+
   // Bytes of the request body sent to the worker, including the serialized coprocessor
   // request and the in-memory data and snapshot needed to execute it remotely.
   uint64 request_bytes = 1;
-  // Bytes of the response body received from the worker.
-  uint64 response_bytes = 2;
-  // Wall time TiKV spent before the first send attempt: checking locks, exporting the memtable
-  // rows the request reads, and encoding the request body.
+  // Size of the complete serialized response body that TiKV decodes, including metadata.
+  // RUV2.coprocessor_response_bytes counts only the data payload.
+  uint64 response_body_bytes = 2;
+
+  // Wall time before the first send attempt, including the lock check, memtable export
+  // and request encoding.
   uint64 prepare_wall_nanos = 3;
+  // Time spent checking locks in the requested ranges, included in prepare_wall_nanos.
+  uint64 lock_check_wall_nanos = 15;
+  // Time spent exporting memtable data for the requested ranges, included in prepare_wall_nanos.
+  uint64 memtable_export_wall_nanos = 16;
+
   // Wall time from the first send attempt until the full response body was received,
   // including retries and the backoff between them.
   uint64 dispatch_wall_nanos = 4;
   // Number of send attempts, including the successful one.
   uint64 attempts = 5;
-  // Wall time spent encoding the request body after exporting its memtable rows. Included in
-  // `prepare_wall_nanos`.
-  uint64 request_encode_wall_nanos = 12;
-  // Wall time the response decoding spent waiting rather than running, after the full response
-  // body was received. It covers deciding whether to offload the decoding and, when TiKV
-  // offloads it to a separate task, waiting for codec capacity and scheduling and for the
-  // request to resume afterwards. Approximately zero when TiKV decodes the response inline.
-  uint64 response_decode_wait_nanos = 13;
-  // Wall time spent running the response decoding, after the full response body was received.
-  uint64 response_decode_wall_nanos = 14;
 
-  // Wall time from the worker accepting the request until the execution finished.
-  // Response encoding and transfer are not included.
+  // Decode overhead after the full response arrives, including the offload decision,
+  // waiting for codec capacity and scheduling, and resuming the request.
+  // Approximately zero for inline decoding.
+  uint64 response_decode_wait_nanos = 13;
+  // Elapsed wall time running the decoder. Add response_decode_wait_nanos for total decode time.
+  uint64 response_decode_run_nanos = 14;
+
+  // Wall time from when the worker finishes parsing the request until execution
+  // finishes. Includes admission and initial pool queueing but excludes response encoding.
   uint64 worker_handle_wall_nanos = 6;
-  // Wall time the worker spent before building the snapshot, mostly waiting for
-  // admission such as concurrency or memory limits.
+  // Time spent waiting for the worker's limiter permit. Ends when the permit is
+  // acquired, before the task enters the worker pool.
   uint64 worker_admission_wait_nanos = 7;
   // Wall time the worker spent rebuilding the snapshot from the request data.
   uint64 worker_snapshot_wall_nanos = 8;
   // Wall time the worker spent prefetching the data files the request reads.
   uint64 worker_prefetch_wall_nanos = 9;
-  // Wall time the worker spent executing the request. It may include pool queueing and
-  // asynchronous I/O waits; see `worker_pool_task_details` for the breakdown.
+  // Wall time the worker spent executing the request, including any pool queueing
+  // and asynchronous I/O waits during execution.
   uint64 worker_process_wall_nanos = 10;
-  // Scheduling and execution details of the worker pool task that executed the request.
-  // Available when the worker executes the request in a tracked pool.
+  // Available when the worker uses a tracked pool. Queue wait includes the initial
+  // dispatch and subsequent waits to resume, so it can overlap the stages above.
   PoolTaskDetails worker_pool_task_details = 11;
 }
 
