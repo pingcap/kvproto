@@ -618,10 +618,12 @@ type BatchCommandsResponse struct {
 	// Unix epoch timestamp in nanoseconds recorded by TiKV when this batch
 	// response is ready to be sent back to the client.
 	TikvSendTimeNs uint64 `protobuf:"varint,5,opt,name=tikv_send_time_ns,json=tikvSendTimeNs,proto3" json:"tikv_send_time_ns,omitempty"`
-	// If true, TiKV suggests a graceful reconnect. TiKV does not close this
-	// stream or the underlying connection because of this hint. To honor it,
-	// the client must open a new BatchCommands stream for new requests and
-	// keep receiving responses for in-flight requests on this stream.
+	// If true, TiKV suggests switching to a new BatchCommands stream.
+	// For example, after `stream-recv` is enabled in `server.rpc-worker.tasks`,
+	// only new streams use the RPC worker pool to receive requests.
+	// The client can send new requests on a new stream while still receiving
+	// responses for in-flight requests on this one. TiKV does not close this
+	// stream or the underlying connection because of this hint.
 	GracefulReconnect bool `protobuf:"varint,6,opt,name=graceful_reconnect,json=gracefulReconnect,proto3" json:"graceful_reconnect,omitempty"`
 }
 
