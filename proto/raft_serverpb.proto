@@ -176,6 +176,8 @@ message RaftApplyState {
   uint64 commit_index = 4;
   uint64 commit_term = 5;
   RaftTruncatedState truncated_state = 2;
+  // Persisted atomically with the Region whose voters/range inherit this floor.
+  uint64 tso_lease_floor = 6;
 }
 
 enum PeerState {
@@ -194,6 +196,8 @@ message MergeState {
   uint64 min_index = 1;
   metapb.Region target = 2;
   uint64 commit = 3;
+  // Sealed by the source PrepareMerge and carried to the target.
+  uint64 tso_lease_floor = 4;
 }
 
 message MergedRecord {
