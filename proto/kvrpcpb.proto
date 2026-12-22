@@ -1500,10 +1500,12 @@ message PoolTaskDetails {
 // TiKV measures the entire offload. The worker reports its handling of the attempt
 // that produced the response. For a single attempt the intervals nest as follows.
 //
-//     TiKV    | prepare |                         dispatch                          | decode |
-//     Worker                 |                    handle                     |
-//                            | admit | queue | snapshot | prefetch | process |
+//     TiKV   |               prepare                |                       dispatch                        | decode |
+//            | lock check | memtable export | other |
+//     Worker                                            |                    handle                     |
+//                                                       | admit | queue | snapshot | prefetch | process |
 //
+// Other preparation includes snapshot serialization and request encoding.
 // Dispatch also includes network transfer, request parsing and response encoding.
 message RemoteCoprocessorDetails {
   reserved 12;
@@ -1518,15 +1520,15 @@ message RemoteCoprocessorDetails {
 
   // Wall time before the first send attempt, including the lock check, memtable export
   // and request encoding.
-  uint64 prepare_wall_nanos = 3;
-  // Time spent checking locks in the requested ranges, included in prepare_wall_nanos.
-  uint64 lock_check_wall_nanos = 15;
-  // Time spent exporting memtable data for the requested ranges, included in prepare_wall_nanos.
-  uint64 memtable_export_wall_nanos = 16;
+  uint64 prepare_nanos = 3;
+  // Time spent checking locks in the requested ranges, included in prepare_nanos.
+  uint64 lock_check_nanos = 15;
+  // Time spent exporting memtable data for the requested ranges, included in prepare_nanos.
+  uint64 memtable_export_nanos = 16;
 
   // Wall time from the first send attempt until the full response body was received,
   // including retries and the backoff between them.
-  uint64 dispatch_wall_nanos = 4;
+  uint64 dispatch_nanos = 4;
   // Number of send attempts, including the successful one.
   uint64 attempts = 5;
 
@@ -1539,17 +1541,17 @@ message RemoteCoprocessorDetails {
 
   // Wall time from when the worker finishes parsing the request until execution
   // finishes. Includes admission and initial pool queueing but excludes response encoding.
-  uint64 worker_handle_wall_nanos = 6;
+  uint64 worker_handle_nanos = 6;
   // Time spent waiting for the worker's limiter permit. Ends when the permit is
   // acquired, before the task enters the worker pool.
   uint64 worker_admission_wait_nanos = 7;
   // Wall time the worker spent rebuilding the snapshot from the request data.
-  uint64 worker_snapshot_wall_nanos = 8;
+  uint64 worker_snapshot_nanos = 8;
   // Wall time the worker spent prefetching the data files the request reads.
-  uint64 worker_prefetch_wall_nanos = 9;
+  uint64 worker_prefetch_nanos = 9;
   // Wall time the worker spent executing the request, including any pool queueing
   // and asynchronous I/O waits during execution.
-  uint64 worker_process_wall_nanos = 10;
+  uint64 worker_process_nanos = 10;
   // Available when the worker uses a tracked pool. Queue wait includes the initial
   // dispatch and subsequent waits to resume, so it can overlap the stages above.
   PoolTaskDetails worker_pool_task_details = 11;

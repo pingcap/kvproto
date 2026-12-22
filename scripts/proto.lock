@@ -15159,22 +15159,22 @@
               },
               {
                 "id": 3,
-                "name": "prepare_wall_nanos",
+                "name": "prepare_nanos",
                 "type": "uint64"
               },
               {
                 "id": 15,
-                "name": "lock_check_wall_nanos",
+                "name": "lock_check_nanos",
                 "type": "uint64"
               },
               {
                 "id": 16,
-                "name": "memtable_export_wall_nanos",
+                "name": "memtable_export_nanos",
                 "type": "uint64"
               },
               {
                 "id": 4,
-                "name": "dispatch_wall_nanos",
+                "name": "dispatch_nanos",
                 "type": "uint64"
               },
               {
@@ -15194,7 +15194,7 @@
               },
               {
                 "id": 6,
-                "name": "worker_handle_wall_nanos",
+                "name": "worker_handle_nanos",
                 "type": "uint64"
               },
               {
@@ -15204,17 +15204,17 @@
               },
               {
                 "id": 8,
-                "name": "worker_snapshot_wall_nanos",
+                "name": "worker_snapshot_nanos",
                 "type": "uint64"
               },
               {
                 "id": 9,
-                "name": "worker_prefetch_wall_nanos",
+                "name": "worker_prefetch_nanos",
                 "type": "uint64"
               },
               {
                 "id": 10,
-                "name": "worker_process_wall_nanos",
+                "name": "worker_process_nanos",
                 "type": "uint64"
               },
               {
