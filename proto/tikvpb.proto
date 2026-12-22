@@ -230,6 +230,13 @@ message BatchCommandsResponse {
   // Unix epoch timestamp in nanoseconds recorded by TiKV when this batch
   // response is ready to be sent back to the client.
   uint64 tikv_send_time_ns = 5;
+  // If true, TiKV suggests switching to a new BatchCommands stream.
+  // For example, after `stream-recv` is enabled in `server.rpc-worker.tasks`,
+  // only new streams use the RPC worker pool to receive requests.
+  // The client can send new requests on a new stream while still receiving
+  // responses for in-flight requests on this one. TiKV does not close this
+  // stream or the underlying connection because of this hint.
+  bool graceful_reconnect = 6;
 
   message Response {
     oneof cmd {
