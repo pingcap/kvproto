@@ -5419,6 +5419,26 @@
       "def": {
         "enums": [
           {
+            "name": "RequestedLockMode",
+            "enum_fields": [
+              {
+                "name": "Unknown"
+              },
+              {
+                "name": "Shared",
+                "integer": 1
+              },
+              {
+                "name": "Exclusive",
+                "integer": 2
+              },
+              {
+                "name": "Upgrade",
+                "integer": 3
+              }
+            ]
+          },
+          {
             "name": "DeadlockRequestType",
             "enum_fields": [
               {
@@ -5488,6 +5508,11 @@
                 "id": 6,
                 "name": "wait_time",
                 "type": "uint64"
+              },
+              {
+                "id": 7,
+                "name": "requested_lock_mode",
+                "type": "RequestedLockMode"
               }
             ]
           },
@@ -12469,6 +12494,11 @@
               },
               {
                 "id": 15,
+                "name": "is_shared_lock_upgrade",
+                "type": "bool"
+              },
+              {
+                "id": 16,
                 "name": "return_value_commit_ts",
                 "type": "bool"
               }
@@ -17990,6 +18020,11 @@
                 "id": 2,
                 "name": "revision",
                 "type": "int64"
+              },
+              {
+                "id": 3,
+                "name": "header",
+                "type": "RequestHeader"
               }
             ]
           },
@@ -18027,6 +18062,11 @@
                 "id": 2,
                 "name": "config_path",
                 "type": "string"
+              },
+              {
+                "id": 3,
+                "name": "header",
+                "type": "RequestHeader"
               }
             ]
           },
@@ -18053,6 +18093,11 @@
                 "id": 2,
                 "name": "config_path",
                 "type": "string"
+              },
+              {
+                "id": 3,
+                "name": "header",
+                "type": "RequestHeader"
               }
             ]
           },
@@ -26635,6 +26680,16 @@
                 "id": 15,
                 "name": "bucket_meta",
                 "type": "metapb.BucketMeta"
+              },
+              {
+                "id": 16,
+                "name": "cpu_stats",
+                "type": "pdpb.CPUStats"
+              },
+              {
+                "id": 22,
+                "name": "approximate_ia_kv_size",
+                "type": "uint64"
               }
             ]
           },
@@ -27488,6 +27543,11 @@
                 "id": 5,
                 "name": "tikv_send_time_ns",
                 "type": "uint64"
+              },
+              {
+                "id": 6,
+                "name": "graceful_reconnect",
+                "type": "bool"
               }
             ],
             "messages": [
