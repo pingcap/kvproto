@@ -1532,11 +1532,14 @@ message RemoteCoprocessorDetails {
   // Number of send attempts, including the successful one.
   uint64 attempts = 5;
 
-  // Decode overhead after the full response arrives, including the offload decision,
-  // waiting for codec capacity and scheduling, and resuming the request.
-  // Approximately zero for inline decoding.
+  // Wall time from receiving the full response body until the caller has the decoded
+  // result. Includes wait and run below, the body copy, result delivery and time
+  // spent resuming the request.
+  uint64 response_decode_total_nanos = 17;
+  // Time from submitting a decode task until the decoder starts, including codec
+  // admission and scheduling. Zero for direct inline decoding.
   uint64 response_decode_wait_nanos = 13;
-  // Elapsed wall time running the decoder. Add response_decode_wait_nanos for total decode time.
+  // Wall time running the decoder.
   uint64 response_decode_run_nanos = 14;
 
   // Wall time from when the worker finishes parsing the request until execution

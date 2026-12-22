@@ -15183,6 +15183,11 @@
                 "type": "uint64"
               },
               {
+                "id": 17,
+                "name": "response_decode_total_nanos",
+                "type": "uint64"
+              },
+              {
                 "id": 13,
                 "name": "response_decode_wait_nanos",
                 "type": "uint64"
