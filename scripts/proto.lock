@@ -27599,6 +27599,11 @@
                 "id": 5,
                 "name": "tikv_send_time_ns",
                 "type": "uint64"
+              },
+              {
+                "id": 6,
+                "name": "graceful_reconnect",
+                "type": "bool"
               }
             ],
             "messages": [
