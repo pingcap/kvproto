@@ -1529,6 +1529,10 @@ message RemoteCoprocessorDetails {
   // Wall time from the first send attempt until the full response body was received,
   // including retries and the backoff between them.
   uint64 dispatch_nanos = 4;
+  // Sum of the retry delays TiKV selects after network errors or retryable 503
+  // responses. Included in dispatch_nanos. Excludes any delay in resuming the
+  // request after a timer fires. Zero when the first attempt succeeds.
+  uint64 dispatch_backoff_nanos = 18;
   // Number of send attempts, including the successful one.
   uint64 attempts = 5;
 
