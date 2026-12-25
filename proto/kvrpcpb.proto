@@ -228,6 +228,9 @@ message PessimisticLockRequest {
   // - Older Classic TiKV and current Next-gen (CSE) ignore this field as an ordinary exclusive lock;
   //   callers must only set it when target storage support is guaranteed.
   bool is_shared_lock_upgrade = 15;
+  // Include the commit timestamp with each returned value, including values
+  // returned by Force Lock on conflict even when return_values is false.
+  bool return_value_commit_ts = 16;
 }
 
 enum PessimisticLockKeyResultType {
@@ -248,6 +251,8 @@ message PessimisticLockKeyResult {
   // `value` and `existence` will be returned regardless to how `return_values` and
   // `check_existence` are set.
   uint64 locked_with_conflict_ts = 4;
+  // When return_value_commit_ts is set, the commit timestamp of the returned value. Zero denotes absence.
+  uint64 value_commit_ts = 5;
   // Hint the client that resolving lock is not needed for this lock. For `PessimisticLock`
   // requests only.
   bool skip_resolving_lock = 11;
@@ -272,6 +277,8 @@ message PessimisticLockResponse {
   ExecDetailsV2 exec_details_v2 = 7;
   // Results of the request. Only used when `wake_up_mode` is `WakeUpModeForceLock`.
   repeated PessimisticLockKeyResult results = 8;
+  // Aligned with values in normal wake-up mode when return_value_commit_ts is set.
+  repeated uint64 value_commit_ts = 9;
 }
 
 // Unlock keys locked using `PessimisticLockRequest`.
@@ -1152,6 +1159,7 @@ message WriteConflict {
     RcCheckTs = 4; // RcCheckTs failure by meeting a newer version, let TiDB retry.
     LazyUniquenessCheck = 5; // write conflict found when deferring constraint checks in pessimistic transactions. Deprecated in next-gen (cloud-storage-engine).
     NotLockedKeyConflict = 6; // write conflict found on keys that do not acquire pessimistic locks in pessimistic transactions.
+    ExpectedCommitTsMismatch = 7;
   }
 
   uint64 start_ts = 1;
@@ -1615,6 +1623,7 @@ message Mutation {
   bytes key = 2;
   bytes value = 3;
   Assertion assertion = 4;
+  ExpectedRowVersion expected_row_version = 5;
 }
 
 message MvccWrite {
@@ -1978,3 +1987,11 @@ message TxnStatus {
 }
 
 message BroadcastTxnStatusResponse {}
+
+// The committed row image used to construct this mutation.
+message ExpectedRowVersion {
+  uint64 commit_ts = 1; // Zero denotes an observed absence.
+  // The client obtained the input from the same unambiguous lock acquisition.
+  // A missing lock must still be validated before amending it.
+  bool skip_if_locked = 2;
+}
