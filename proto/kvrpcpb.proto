@@ -1159,7 +1159,7 @@ message WriteConflict {
     RcCheckTs = 4; // RcCheckTs failure by meeting a newer version, let TiDB retry.
     LazyUniquenessCheck = 5; // write conflict found when deferring constraint checks in pessimistic transactions. Deprecated in next-gen (cloud-storage-engine).
     NotLockedKeyConflict = 6; // write conflict found on keys that do not acquire pessimistic locks in pessimistic transactions.
-    ExpectedCommitTsMismatch = 7;
+    ExpectedCommitTsMismatch = 7; // The row's current commit_ts (0 if absent) differs from Mutation.expected_row_version.commit_ts.
   }
 
   uint64 start_ts = 1;
