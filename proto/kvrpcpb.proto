@@ -1059,6 +1059,9 @@ message KeyError {
     CommitTsTooLarge commit_ts_too_large = 9; // Calculated commit TS exceeds the limit given by the user.
     AssertionFailed assertion_failed = 10; // Assertion of a `Mutation` is evaluated as a failure.
     PrimaryMismatch primary_mismatch = 11; // CheckTxnStatus is sent to a lock that's not the primary.
+    LockUpgradeConflict lock_upgrade_conflict = 13; // LockUpgradeConflict indicates a shared-lock upgrade protocol conflict.
+    // SharedLockLost deterministically confirms that the transaction's shared-lock ownership was lost.
+    SharedLockLost shared_lock_lost = 14;
 }
 
 message WriteConflict {
@@ -1077,6 +1080,26 @@ message WriteConflict {
     bytes primary = 4;
     uint64 conflict_commit_ts = 5;
     Reason reason = 6;
+}
+
+message LockUpgradeConflict {
+    enum Reason {
+        Unknown = 0;
+        DuplicateInFlight = 1;
+        SecondUpgrader = 2;
+    }
+
+    bytes key = 1;
+    uint64 start_ts = 2;
+    uint64 owner_start_ts = 3;
+    Reason reason = 4;
+}
+
+// SharedLockLost means the pending upgrade did not acquire the exclusive lock.
+// The transaction must not continue, but rollback remains valid.
+message SharedLockLost {
+    bytes key = 1;
+    uint64 start_ts = 2;
 }
 
 message AlreadyExist {
