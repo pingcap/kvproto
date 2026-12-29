@@ -11251,13 +11251,6 @@
                 "id": 11,
                 "name": "primary_mismatch",
                 "type": "PrimaryMismatch"
-<<<<<<< HEAD
-=======
-              },
-              {
-                "id": 12,
-                "name": "txn_lock_not_found",
-                "type": "TxnLockNotFound"
               },
               {
                 "id": 13,
@@ -11268,12 +11261,6 @@
                 "id": 14,
                 "name": "shared_lock_lost",
                 "type": "SharedLockLost"
-              },
-              {
-                "id": 100,
-                "name": "debug_info",
-                "type": "DebugInfo"
->>>>>>> 9327469b (feat(kvrpcpb): add typed shared-lock upgrade errors (#1495))
               }
             ]
           },
