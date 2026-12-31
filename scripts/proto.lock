@@ -26518,6 +26518,11 @@
                 "id": 15,
                 "name": "bucket_meta",
                 "type": "metapb.BucketMeta"
+              },
+              {
+                "id": 16,
+                "name": "cpu_stats",
+                "type": "pdpb.CPUStats"
               }
             ]
           },
